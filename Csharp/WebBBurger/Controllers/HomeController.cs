@@ -106,6 +106,12 @@ namespace WebBBurger.Controllers
             return View();
         }
 
+        public IActionResult Privacy()
+        {
+            ViewData["Title"] = "Confidentialité - Brasil Burger";
+            return View();
+        }
+
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {

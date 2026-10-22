@@ -1,73 +1,79 @@
 @model WebBBurger.Models.ViewModels.ProductViewModel
-<div class="card product-card h-100">
+@{
+    var isMenu = Model.TypeProduct == "MENU";
+    var isBurger = Model.TypeProduct == "BURGER";
+    var cardSrc = CloudinaryImageHelper.Transform(Model.ImageUrl, 800, 800);
+    var cardSrcSet = CloudinaryImageHelper.BuildSrcSet(Model.ImageUrl, 1.0, 400, 800, 1200);
+    var typeLabel = Model.TypeProduct switch
+    {
+        "BURGER" => "Burger",
+        "MENU" => "Menu",
+        "COMPLEMENT" => "Complément",
+        _ => Model.TypeProduct
+    };
+}
+<article class="product-card">
     <div class="img-wrap">
-        <img src="@Model.ImageUrl" class="card-img-top" alt="@Model.Libelle" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
-        <div class="w-100 h-100 d-none align-items-center justify-content-center" style="background: linear-gradient(135deg, var(--primary-50), var(--accent-gold-light)); min-height:200px;">
-            <i class="fas fa-hamburger fa-2x" style="color:var(--primary)"></i>
+        <img src="@cardSrc" srcset="@cardSrcSet" sizes="(max-width: 992px) 45vw, 380px" class="card-img-top" alt="@Model.Libelle" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
+        <div class="w-100 h-100 d-none align-items-center justify-content-center" style="background:var(--color-sage-mist);">
+            <i class="fas fa-hamburger fa-2x" style="color:var(--color-deep-forest)"></i>
         </div>
-        @{
-            var badgeClass = Model.TypeProduct?.ToLower() == "burger" ? "badge-burger" : Model.TypeProduct?.ToLower() == "menu" ? "badge-menu" : "badge-complement";
-            var icon = Model.TypeProduct switch { "BURGER" => "fa-hamburger", "MENU" => "fa-layer-group", "COMPLEMENT" => "fa-mug-hot", _ => "fa-tag" };
-        }
-        <span class="product-badge @badgeClass"><i class="fas @icon"></i> @Model.TypeProduct</span>
-        @if (Model.TypeProduct == "MENU" && Model.ReductionPourcentage > 0)
+        @if (isMenu && Model.ReductionPourcentage > 0)
         {
-            <span class="position-absolute top-0 end-0 m-2 badge bg-danger" style="border-radius:999px; font-weight:800;">-@Model.ReductionPourcentage%</span>
+            <span class="availability-badge">-@Model.ReductionPourcentage% · Économisez @((Model.PrixOriginal - Model.Prix).ToString("N0")) FCFA</span>
         }
     </div>
     <div class="card-body">
-        <h5 class="card-title">@Model.Libelle</h5>
-        <p class="card-text text-muted small mb-2">
-            @if (!string.IsNullOrEmpty(Model.Description) && Model.Description.Length > 90)
+        <div class="product-eyebrow">@typeLabel</div>
+        <h3 class="card-title">@Model.Libelle</h3>
+        <p class="card-text">
+            @if (!string.IsNullOrEmpty(Model.Description) && Model.Description.Length > 84)
             {
-                @Model.Description.Substring(0, 90)<text>…</text>
+                @Model.Description.Substring(0, 84)<text>…</text>
             }
             else
             {
                 @Model.Description
             }
         </p>
-        @if (Model.TypeProduct == "BURGER" && Model.Calories.HasValue)
+        @if (isBurger && (Model.Calories.HasValue || Model.TempsPreparation.HasValue))
         {
-            <div class="d-flex gap-2 mb-2">
-                <span class="badge" style="background:var(--gray-100); color:var(--gray-700); border:1px solid var(--gray-200); border-radius:999px;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" fill="currentColor" class="text-danger me-1" style="width:13px; height:13px; vertical-align:-0.125em;" aria-hidden="true"><path d="M153.6 29.9l16-21.3C173.6 3.2 180 0 186.7 0C198.4 0 208 9.6 208 21.3V43.5c0 13.1 5.4 25.7 14.9 34.7L307.6 159C356.4 205.6 384 270.2 384 337.7C384 434 306 512 209.7 512H192C86 512 0 426 0 320v-3.8c0-48.8 19.4-95.6 53.9-130.1l3.5-3.5c4.2-4.2 10-6.6 16-6.6C85.9 176 96 186.1 96 198.6V288c0 35.3 28.7 64 64 64s64-28.7 64-64v-3.9c0-18-7.2-35.3-19.9-48l-38.6-38.6c-24-24-37.5-56.7-37.5-90.7c0-27.7 9-54.8 25.6-76.9z"/></svg> @Model.Calories kcal</span>
+            <div class="product-meta">
+                @if (Model.Calories.HasValue)
+                {
+                    <span class="meta-chip">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" fill="currentColor" style="width:11px; height:11px;" aria-hidden="true"><path d="M153.6 29.9l16-21.3C173.6 3.2 180 0 186.7 0C198.4 0 208 9.6 208 21.3V43.5c0 13.1 5.4 25.7 14.9 34.7L307.6 159C356.4 205.6 384 270.2 384 337.7C384 434 306 512 209.7 512H192C86 512 0 426 0 320v-3.8c0-48.8 19.4-95.6 53.9-130.1l3.5-3.5c4.2-4.2 10-6.6 16-6.6C85.9 176 96 186.1 96 198.6V288c0 35.3 28.7 64 64 64s64-28.7 64-64v-3.9c0-18-7.2-35.3-19.9-48l-38.6-38.6c-24-24-37.5-56.7-37.5-90.7c0-27.7 9-54.8 25.6-76.9z"/></svg>
+                        @Model.Calories kcal
+                    </span>
+                }
                 @if (Model.TempsPreparation.HasValue)
                 {
-                    <span class="badge" style="background:var(--gray-100); color:var(--gray-700); border:1px solid var(--gray-200); border-radius:999px;"><i class="fas fa-clock text-primary me-1"></i> @Model.TempsPreparation min</span>
+                    <span class="meta-chip"><i class="fas fa-clock"></i> @Model.TempsPreparation min</span>
                 }
             </div>
         }
-        <div class="d-flex justify-content-between align-items-end mt-2">
-            <div>
-                @if (Model.TypeProduct == "MENU" && Model.PrixOriginal > 0)
-                {
-                    <div class="price-original">@Model.PrixOriginal.ToString("N0") FCFA</div>
-                    <div class="price-tag">@Model.Prix.ToString("N0") <small>FCFA</small></div>
-                }
-                else
-                {
-                    <div class="price-tag">@Model.Prix.ToString("N0") <small>FCFA</small></div>
-                }
-            </div>
-            <span class="badge" style="background:var(--neutral-900); color:var(--white); border-radius:999px;">@Model.TypeProduct</span>
+        <div class="d-flex align-items-baseline gap-2 mb-3">
+            @if (isMenu && Model.PrixOriginal > 0)
+            {
+                <span class="price-original">@Model.PrixOriginal.ToString("N0") FCFA</span>
+            }
+            <span class="price-tag">@Model.Prix.ToString("N0") <small>FCFA</small></span>
+        </div>
+        <div class="card-footer">
+            @if (isBurger)
+            {
+                <a asp-controller="Home" asp-action="AddBurgerWithComplements" asp-route-id="@Model.Id" class="btn btn-primary btn-sm">Personnaliser</a>
+            }
+            else
+            {
+                <form asp-controller="Cart" asp-action="Add" method="post" class="m-0">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <input type="hidden" name="quantity" value="1" />
+                    <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-shopping-bag"></i> Ajouter</button>
+                </form>
+            }
+            <a asp-controller="Home" asp-action="Details" asp-route-id="@Model.Id" class="ghost-link">Détails <span class="arrow">→</span></a>
         </div>
     </div>
-    <div class="card-footer d-flex flex-wrap gap-2">
-        <a asp-controller="Home" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary btn-sm flex-fill" style="border-radius:999px;"><i class="fas fa-eye"></i> Détails</a>
-        @if (Model.TypeProduct == "BURGER")
-        {
-            <a asp-controller="Home" asp-action="AddBurgerWithComplements" asp-route-id="@Model.Id" class="btn btn-primary btn-sm flex-fill" style="border-radius:999px; font-weight:700;"><i class="fas fa-sliders-h"></i> Personnaliser</a>
-        }
-        else
-        {
-            <form asp-controller="Cart" asp-action="Add" method="post" class="flex-fill m-0">
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="productId" value="@Model.Id" />
-                <input type="hidden" name="quantity" value="1" />
-                <button type="submit" class="btn btn-primary btn-sm w-100" style="border-radius:999px; font-weight:700;"><i class="fas fa-shopping-bag"></i> Ajouter</button>
-            </form>
-        }
-    </div>
-</div>
-
-
+</article>

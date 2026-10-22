@@ -1,20 +1,21 @@
 ﻿@model IEnumerable<WebBBurger.Models.ViewModels.ProductViewModel>
+@inject IConfiguration Configuration
 @{
     var typeParam = Context.Request.Query["type"].ToString();
     var searchParam = Context.Request.Query["search"].ToString();
     var currentFilter = !string.IsNullOrEmpty(typeParam) ? typeParam :
                        !string.IsNullOrEmpty(searchParam) ? searchParam : null;
 
-    string heroTitle = "Le Goût du Brésil";
-    string heroSubtitle = "Burgers artisanaux, menus généreux et compléments irrésistibles — préparés à la commande à Dakar.";
-    // pageTitle removed - use heroTitle
+    var heroTitle = "Le goût du Brésil";
+    var heroSubtitle = "Burgers artisanaux, menus généreux et compléments irrésistibles — préparés à la commande à Dakar.";
+
     if (!string.IsNullOrEmpty(typeParam))
     {
         heroTitle = typeParam.ToLower() switch
         {
-            "burger" => "Nos Burgers",
-            "menu" => "Nos Menus",
-            "complement" => "Nos Compléments",
+            "burger" => "Nos burgers",
+            "menu" => "Nos menus",
+            "complement" => "Nos compléments",
             _ => $"Nos {typeParam}"
         };
         heroSubtitle = typeParam.ToLower() switch
@@ -30,45 +31,53 @@
         heroTitle = $"Résultats : « {searchParam} »";
         heroSubtitle = "Voici ce que nous avons trouvé pour vous.";
     }
+
+    var allProducts = Model?.ToList() ?? new List<WebBBurger.Models.ViewModels.ProductViewModel>();
+    var filteredProducts = allProducts;
+    if (!string.IsNullOrEmpty(typeParam))
+    {
+        var filterType = typeParam.ToUpper();
+        filteredProducts = allProducts.Where(p => p.TypeProduct?.ToUpper() == filterType).ToList();
+    }
+    else if (!string.IsNullOrEmpty(searchParam))
+    {
+        var searchLower = searchParam.ToLower();
+        filteredProducts = allProducts.Where(p => (p.Libelle != null && p.Libelle.ToLower().Contains(searchLower)) || (p.Description != null && p.Description.ToLower().Contains(searchLower))).ToList();
+    }
 }
-@* HERO — masqué quand filtre/recherche actif pour garder le focus catalogue, mais version compacte affichée *@
+@* ============ HERO PLEIN ÉCRAN ============ *@
 @if (string.IsNullOrEmpty(currentFilter))
 {
+    // Hero piloté par la configuration (Branding:HeroImageUrl), avec repli sur l'image de démo.
+    var heroFallbackUrl = "https://images.unsplash.com/photo-1561758033-d89a9ad46330?w=2000&h=1300&fit=crop&q=85";
+    var heroConfigured = Configuration["Branding:HeroImageUrl"];
+    var heroImageUrl = string.IsNullOrWhiteSpace(heroConfigured) ? heroFallbackUrl : heroConfigured!;
+    var heroDesktopSrc = CloudinaryImageHelper.Transform(heroImageUrl, 2000, 1300);
+    var heroDesktopSrcSet = CloudinaryImageHelper.BuildSrcSet(heroImageUrl, 2000d / 1300d, 1200, 1600, 2000);
+    var heroMobileSrcSet = CloudinaryImageHelper.BuildSrcSet(heroImageUrl, 0.70, 600, 900, 1200);
+
     <section class="hero-section">
-        <div class="container position-relative" style="z-index:1;">
-            <div class="row align-items-center g-4">
-                <div class="col-lg-7">
-                    <span class="badge bg-white text-dark mb-3" style="border-radius:999px; padding:0.45rem 0.85rem; font-weight:700; letter-spacing:0.04em; font-size:0.78rem;"><i class="fas fa-star me-1" style="color:var(--accent-gold-dark)"></i> NOUVEAUTÉS SAISON</span>
-                    <h1 class="hero-title">@heroTitle <span>à Dakar</span></h1>
-                    <p class="hero-subtitle">@heroSubtitle</p>
-                    <div class="hero-cta">
-                        <a href="#catalogue" class="btn"><i class="fas fa-utensils"></i> Commander maintenant</a>
-                        <a href="/?type=menu" class="btn btn-outline"><i class="fas fa-tag"></i> Voir les menus</a>
-                    </div>
-                    <div class="d-flex align-items-center gap-3 mt-4" style="color:rgba(255,255,255,0.9); font-size:0.88rem;">
-                        <span><i class="fas fa-star" style="color:var(--accent-gold-light)"></i> 4.8/5 (2 400+ avis)</span>
-                        <span style="opacity:0.5">•</span>
-                        <span><i class="fas fa-bolt"></i> Livraison 30 min</span>
-                        <span style="opacity:0.5">•</span>
-                        <span><i class="fas fa-leaf"></i> Produits frais</span>
-                    </div>
+        <picture>
+            @if (!string.IsNullOrEmpty(heroMobileSrcSet))
+            {
+                <source media="(max-width: 800px)" srcset="@heroMobileSrcSet" sizes="100vw" />
+            }
+            <img class="hero-media" src="@heroDesktopSrc" srcset="@heroDesktopSrcSet" sizes="100vw" alt="Burger artisanal et frites dorées servis sur une table en bois" />
+        </picture>
+        <div class="hero-scrim" aria-hidden="true"></div>
+        <div class="container">
+            <div class="hero-panel">
+                <span class="eyebrow">Nouveautés saison</span>
+                <h1 class="hero-title">@heroTitle <span class="accent">à Dakar</span></h1>
+                <p class="hero-subtitle">@heroSubtitle</p>
+                <div class="hero-cta">
+                    <a href="#catalogue" class="btn btn-primary">Commander maintenant</a>
+                    <a href="/?type=menu" class="btn btn-outline-primary">Voir les menus</a>
                 </div>
-                <div class="col-lg-5 d-none d-lg-block">
-                    <div class="position-relative" style="background:rgba(255,255,255,0.12); backdrop-filter: blur(12px); border:1px solid rgba(255,255,255,0.18); border-radius:20px; padding:1.25rem; box-shadow: 0 20px 40px rgba(0,0,0,0.15);">
-                        <div class="d-flex align-items-center gap-3 mb-3">
-                            <img src="https://images.unsplash.com/photo-1568909344668-6f14a07b56a0?w=200&h=200&fit=crop" alt="Burger" style="width:72px; height:72px; border-radius:14px; object-fit:cover;" />
-                            <div>
-                                <div style="font-weight:800; color:var(--white);">Brasil Classic</div>
-                                <div style="color:rgba(255,255,255,0.8); font-size:0.85rem;">Bœuf • cheddar • sauce maison</div>
-                                <div style="font-weight:800; color:var(--accent-gold-light);">3 500 FCFA</div>
-                            </div>
-                            <span class="ms-auto badge" style="background:var(--accent-gold); color:var(--neutral-900); border-radius:999px; font-weight:800;">-15%</span>
-                        </div>
-                        <div class="d-flex gap-2">
-                            <span class="flex-fill text-center py-2" style="background:var(--white); color:var(--neutral-900); border-radius:999px; font-weight:700; font-size:0.85rem;"><i class="fas fa-motorcycle me-1" style="color:var(--primary)"></i> Livraison</span>
-                            <span class="flex-fill text-center py-2" style="background:rgba(255,255,255,0.14); color:var(--white); border:1px solid rgba(255,255,255,0.3); border-radius:999px; font-weight:600; font-size:0.85rem;"><i class="fas fa-store me-1"></i> Sur place</span>
-                        </div>
-                    </div>
+                <div class="hero-meta">
+                    <span><i class="fas fa-star"></i> 4.8/5 (2 400+ avis)</span>
+                    <span><i class="fas fa-motorcycle"></i> Livraison 30 min</span>
+                    <span><i class="fas fa-leaf"></i> Produits frais</span>
                 </div>
             </div>
         </div>
@@ -76,171 +85,171 @@
 }
 else
 {
-    <section class="py-4" style="background:var(--white); border-bottom:1px solid var(--gray-100);">
+    <div class="filter-bar">
         <div class="container">
             <div class="d-flex align-items-center gap-2 flex-wrap">
-                <a href="/" class="text-muted" style="font-size:0.88rem;"><i class="fas fa-home"></i> Accueil</a>
-                <span class="text-muted">/</span>
-                <strong style="color:var(--neutral-900)">@heroTitle</strong>
-                <span class="ms-auto badge" style="background:var(--primary-50); color:var(--primary-dark); border:1px solid var(--primary-100); border-radius:999px; padding:0.4rem 0.75rem;"><i class="fas fa-filter me-1"></i> Filtre actif</span>
-                <a href="/" class="btn btn-sm btn-outline-secondary" style="border-radius:999px;"><i class="fas fa-times me-1"></i> Effacer</a>
+                <a href="/" class="ghost-link" style="font-size:0.9rem;"><i class="fas fa-arrow-left"></i> Accueil</a>
+                <strong style="color:var(--color-forest-shadow);">@heroTitle</strong>
+                <span class="filter-chip ms-auto"><i class="fas fa-filter"></i> Filtre actif</span>
+                <a href="/" class="btn btn-outline-secondary btn-sm">Effacer</a>
             </div>
         </div>
-    </section>
+    </div>
 }
 
-<div class="container mt-4" id="catalogue">
-    <!-- Barre recherche + filtres pills -->
-    <div class="filter-section mb-4 reveal">
-        <div class="row g-3 align-items-center">
-            <div class="col-lg-5">
-                <form method="get" class="d-flex gap-2">
-                    <div class="search-box flex-fill">
-                        <i class="fas fa-search"></i>
-                        <input type="text" name="search" class="form-control" placeholder="Rechercher un burger, menu, boisson..." value="@searchParam" aria-label="Rechercher" />
-                    </div>
-                    <button type="submit" class="btn btn-primary" style="border-radius:999px; white-space:nowrap;">
-                        <i class="fas fa-search d-lg-none"></i> <span class="d-none d-lg-inline">Rechercher</span>
-                    </button>
-                </form>
-            </div>
-            <div class="col-lg-7">
-                <div class="filter-pills justify-content-lg-end">
-                    <a href="/" class="filter-pill @(string.IsNullOrEmpty(typeParam) && string.IsNullOrEmpty(searchParam) ? "active" : "")"><i class="fas fa-th-large"></i> Tous</a>
-                    <a href="/?type=burger" class="filter-pill @(typeParam?.ToLower() == "burger" ? "active" : "")"><i class="fas fa-hamburger"></i> Burgers</a>
-                    <a href="/?type=menu" class="filter-pill @(typeParam?.ToLower() == "menu" ? "active" : "")"><i class="fas fa-layer-group"></i> Menus</a>
-                    <a href="/?type=complement" class="filter-pill @(typeParam?.ToLower() == "complement" ? "active" : "")"><i class="fas fa-mug-hot"></i> Compléments</a>
+@* ============ CATALOGUE ============ *@
+<div class="container" id="catalogue" style="padding-top:56px; padding-bottom:80px;">
+
+    @* Onglets de catégories — typographie seule, pas de fond *@
+    <nav class="menu-tabs" aria-label="Catégories du catalogue">
+        <a href="/" class="menu-tab @(string.IsNullOrEmpty(typeParam) && string.IsNullOrEmpty(searchParam) ? "active" : "")">Tout</a>
+        <a href="/?type=burger" class="menu-tab @(typeParam?.ToLower() == "burger" ? "active" : "")">Burgers</a>
+        <a href="/?type=menu" class="menu-tab @(typeParam?.ToLower() == "menu" ? "active" : "")">Menus</a>
+        <a href="/?type=complement" class="menu-tab @(typeParam?.ToLower() == "complement" ? "active" : "")">Compléments</a>
+    </nav>
+
+    @* Recherche *@
+    <div class="row g-3 align-items-center mb-5">
+        <div class="col-lg-5">
+            <form method="get" class="d-flex gap-2">
+                <div class="search-box flex-fill">
+                    <i class="fas fa-search"></i>
+                    <input type="text" name="search" class="form-control" placeholder="Rechercher un burger, un menu..." value="@searchParam" aria-label="Rechercher" />
                 </div>
-            </div>
+                <button type="submit" class="btn btn-outline-primary" style="white-space:nowrap;">
+                    <i class="fas fa-search d-lg-none"></i> <span class="d-none d-lg-inline">Rechercher</span>
+                </button>
+            </form>
+        </div>
+        <div class="col-lg-7 text-lg-end">
+            <span class="eyebrow">@(filteredProducts.Count) produit@(filteredProducts.Count > 1 ? "s" : "")</span>
         </div>
     </div>
 
-    @{
-        var filteredProducts = Model;
-        if (!string.IsNullOrEmpty(typeParam))
-        {
-            var filterType = typeParam.ToUpper();
-            filteredProducts = Model.Where(p => p.TypeProduct?.ToUpper() == filterType).ToList();
-        }
-        else if (!string.IsNullOrEmpty(searchParam))
-        {
-            var searchLower = searchParam.ToLower();
-            filteredProducts = Model.Where(p => (p.Libelle != null && p.Libelle.ToLower().Contains(searchLower)) || (p.Description != null && p.Description.ToLower().Contains(searchLower))).ToList();
-        }
+    @if (!filteredProducts.Any())
+    {
+        <div class="empty-state reveal">
+            <div class="empty-icon"><i class="fas fa-search"></i></div>
+            <h3>Aucun produit trouvé</h3>
+            <p>
+                @if (!string.IsNullOrEmpty(searchParam))
+                {
+                    <text>Aucun résultat pour « <strong>@searchParam</strong> ». Vérifiez l’orthographe ou essayez un autre mot-clé.</text>
+                }
+                else if (!string.IsNullOrEmpty(typeParam))
+                {
+                    <text>Aucun produit de type <strong>@typeParam</strong> disponible pour le moment.</text>
+                }
+                <text>Explorez notre catalogue complet.</text>
+            </p>
+            <a href="/" class="btn btn-primary"><i class="fas fa-undo"></i> Voir tous les produits</a>
+        </div>
     }
-
-    <div class="d-flex align-items-center justify-content-between mb-2">
-        <h2 class="h4 mb-0" style="letter-spacing:-0.02em;">@filteredProducts.Count() produit(s)</h2>
-        <span class="text-muted" style="font-size:0.88rem;"><i class="fas fa-bolt me-1" style="color:var(--primary)"></i> Prêt en 10-20 min</span>
-    </div>
-
-    <div class="row g-4">
-        @if (!filteredProducts.Any())
-        {
-            <div class="col-12">
-                <div class="card text-center py-5 reveal" style="border-style:dashed;">
-                    <div class="card-body">
-                        <div style="width:64px; height:64px; background:var(--primary-50); color:var(--primary); border-radius:50%; display:grid; place-items:center; margin:0 auto 1rem; font-size:1.6rem;"><i class="fas fa-search"></i></div>
-                        <h3 class="h5">Aucun produit trouvé</h3>
-                        <p class="text-muted mx-auto" style="max-width:520px;">
-                            @if (!string.IsNullOrEmpty(searchParam))
-                            {
-                                <text>Aucun résultat pour "<strong>@searchParam</strong>". Vérifiez l'orthographe ou essayez un autre mot-clé.</text>
-                            }
-                            else if (!string.IsNullOrEmpty(typeParam))
-                            {
-                                <text>Aucun produit de type <strong>@typeParam</strong> disponible pour le moment.</text>
-                            }
-                            <br>Explorez notre catalogue complet.
-                        </p>
-                        <a href="/" class="btn btn-primary mt-2"><i class="fas fa-undo"></i> Voir tous les produits</a>
-                    </div>
-                </div>
-            </div>
-        }
-        else
-        {
+    else
+    {
+        <div class="products-grid">
             @foreach (var product in filteredProducts)
             {
-                <div class="col-6 col-lg-3 reveal">
-                    <div class="card product-card h-100">
-                        <div class="img-wrap">
-                            @if (!string.IsNullOrEmpty(product.ImageUrl))
+                var isMenu = product.TypeProduct == "MENU";
+                var isBurger = product.TypeProduct == "BURGER";
+                var typeLabel = product.TypeProduct switch
+                {
+                    "BURGER" => "Burger",
+                    "MENU" => "Menu",
+                    "COMPLEMENT" => "Complément",
+                    _ => product.TypeProduct
+                };
+
+                <article class="product-card reveal">
+                    <div class="img-wrap">
+                        @if (!string.IsNullOrEmpty(product.ImageUrl))
+                        {
+                            var cardSrc = CloudinaryImageHelper.Transform(product.ImageUrl, 800, 800);
+                            var cardSrcSet = CloudinaryImageHelper.BuildSrcSet(product.ImageUrl, 1.0, 400, 800, 1200);
+                            <img src="@cardSrc" srcset="@cardSrcSet" sizes="(max-width: 992px) 45vw, 380px" class="card-img-top" alt="@product.Libelle" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" />
+                        }
+                        <div class="w-100 h-100 d-none align-items-center justify-content-center" style="background:var(--color-sage-mist);">
+                            <i class="fas fa-hamburger fa-2x" style="color:var(--color-deep-forest)"></i>
+                        </div>
+                        @if (isMenu && product.ReductionPourcentage > 0)
+                        {
+                            <span class="availability-badge">-@product.ReductionPourcentage% · Économisez @((product.PrixOriginal - product.Prix).ToString("N0")) FCFA</span>
+                        }
+                        else if (isMenu)
+                        {
+                            <span class="availability-badge">Formule complète</span>
+                        }
+                    </div>
+
+                    <div class="card-body">
+                        <div class="product-eyebrow">@typeLabel</div>
+                        <h3 class="card-title">@product.Libelle</h3>
+                        <p class="card-text">
+                            @if (!string.IsNullOrEmpty(product.Description) && product.Description.Length > 84)
                             {
-                                <img src="@product.ImageUrl" class="card-img-top" alt="@product.Libelle" loading="lazy">
+                                @product.Description.Substring(0, 84)<text>…</text>
                             }
                             else
                             {
-                                <div class="w-100 h-100 d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, var(--primary-50), var(--accent-gold-light));">
-                                    <i class="fas fa-hamburger fa-2x" style="color:var(--primary)"></i>
-                                </div>
+                                @product.Description
                             }
-                            @{
-                                var badgeClass = product.TypeProduct?.ToLower() == "burger" ? "badge-burger" : product.TypeProduct?.ToLower() == "menu" ? "badge-menu" : "badge-complement";
-                                var typeDisplay = product.TypeProduct switch { "BURGER" => "Burger", "MENU" => "Menu", "COMPLEMENT" => "Complément", _ => product.TypeProduct };
-                                var icon = product.TypeProduct switch { "BURGER" => "fa-hamburger", "MENU" => "fa-layer-group", "COMPLEMENT" => "fa-mug-hot", _ => "fa-tag" };
-                            }
-                            <span class="product-badge @badgeClass"><i class="fas @icon"></i> @typeDisplay</span>
-                            @if (product.TypeProduct == "MENU" && product.ReductionPourcentage > 0)
-                            {
-                                <span class="position-absolute top-0 end-0 m-2 badge bg-danger" style="border-radius:999px; padding:0.4rem 0.6rem; font-weight:800;">-@product.ReductionPourcentage%</span>
-                            }
-                        </div>
-                        <div class="card-body">
-                            <h5 class="card-title">@product.Libelle</h5>
-                            <p class="card-text">
-                                @if (!string.IsNullOrEmpty(product.Description) && product.Description.Length > 72)
+                        </p>
+
+                        @if (isBurger)
+                        {
+                            <div class="product-meta">
+                                @if (product.Calories.HasValue)
                                 {
-                                    @product.Description.Substring(0, 72)<text>…</text>
+                                    <span class="meta-chip">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" fill="currentColor" style="width:11px; height:11px;" aria-hidden="true"><path d="M153.6 29.9l16-21.3C173.6 3.2 180 0 186.7 0C198.4 0 208 9.6 208 21.3V43.5c0 13.1 5.4 25.7 14.9 34.7L307.6 159C356.4 205.6 384 270.2 384 337.7C384 434 306 512 209.7 512H192C86 512 0 426 0 320v-3.8c0-48.8 19.4-95.6 53.9-130.1l3.5-3.5c4.2-4.2 10-6.6 16-6.6C85.9 176 96 186.1 96 198.6V288c0 35.3 28.7 64 64 64s64-28.7 64-64v-3.9c0-18-7.2-35.3-19.9-48l-38.6-38.6c-24-24-37.5-56.7-37.5-90.7c0-27.7 9-54.8 25.6-76.9z"/></svg>
+                                        @product.Calories kcal
+                                    </span>
                                 }
-                                else
+                                @if (product.TempsPreparation.HasValue)
                                 {
-                                    @product.Description
+                                    <span class="meta-chip"><i class="fas fa-clock"></i> @product.TempsPreparation min</span>
                                 }
-                            </p>
-                            <div class="d-flex align-items-end justify-content-between mt-auto pt-2">
-                                <div>
-                                    @if (product.TypeProduct == "MENU" && product.PrixOriginal > 0)
-                                    {
-                                        <div class="price-original">@product.PrixOriginal.ToString("N0") FCFA</div>
-                                    }
-                                    <div class="price-tag">@product.Prix.ToString("N0") <small>FCFA</small></div>
-                                </div>
-                                <a href="@Url.Action("Details", "Home", new { id = product.Id })" class="btn btn-outline-primary btn-sm" style="border-radius:999px;" aria-label="Voir @product.Libelle"><i class="fas fa-eye"></i></a>
                             </div>
+                        }
+
+                        <div class="d-flex align-items-baseline gap-2 mb-3">
+                            @if (isMenu && product.PrixOriginal > 0)
+                            {
+                                <span class="price-original">@product.PrixOriginal.ToString("N0") FCFA</span>
+                            }
+                            <span class="price-tag">@product.Prix.ToString("N0") <small>FCFA</small></span>
                         </div>
-                        <div class="card-footer d-flex flex-wrap gap-2">
-                            <a href="@Url.Action("Details", "Home", new { id = product.Id })" class="btn btn-outline-primary btn-sm flex-fill">Détails</a>
-                            <form asp-controller="Cart" asp-action="Add" method="post" class="flex-fill">
-                                <input type="hidden" name="productId" value="@product.Id" />
-                                <input type="hidden" name="quantity" value="1" />
-                                <button type="submit" class="btn btn-primary btn-sm w-100"><i class="fas fa-shopping-bag"></i> Ajouter</button>
-                            </form>
+
+                        <div class="card-footer">
+                            @if (isBurger)
+                            {
+                                <a href="@Url.Action("AddBurgerWithComplements", "Home", new { id = product.Id })" class="btn btn-primary btn-sm">Personnaliser</a>
+                            }
+                            else
+                            {
+                                <form asp-controller="Cart" asp-action="Add" method="post" class="m-0">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="productId" value="@product.Id" />
+                                    <input type="hidden" name="quantity" value="1" />
+                                    <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-shopping-bag"></i> Ajouter</button>
+                                </form>
+                            }
+                            <a href="@Url.Action("Details", "Home", new { id = product.Id })" class="ghost-link">Détails <span class="arrow">→</span></a>
                         </div>
                     </div>
-                </div>
+                </article>
             }
-        }
-    </div>
+        </div>
+    }
 </div>
+
 @section Scripts {
     <script>
         $(function(){
-            
             $('a[href="#catalogue"]').on('click', function(e){
                 e.preventDefault();
                 document.querySelector('#catalogue')?.scrollIntoView({behavior:'smooth', block:'start'});
             });
-
-            const obs = new IntersectionObserver((entries)=>{
-                entries.forEach(ent=>{ if(ent.isIntersecting) ent.target.classList.add('visible'); });
-            }, {threshold:0.08});
-            document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
         });
     </script>
 }
-
-
-
-
-

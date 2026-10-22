@@ -1,15 +1,15 @@
-﻿@model WebBBurger.Models.ViewModels.CheckoutViewModel
+@model WebBBurger.Models.ViewModels.CheckoutViewModel
 @{
     ViewData["Title"] = "Validation de commande - Brasil Burger";
 }
 <div class="container py-4">
-    <div class="d-flex align-items-center gap-3 mb-4">
-        <div style="width:44px; height:44px; background:var(--primary); color:var(--white); border-radius:12px; display:grid; place-items:center;"><i class="fas fa-clipboard-check"></i></div>
+    <div class="page-header">
+        <div class="page-icon"><i class="fas fa-clipboard-check"></i></div>
         <div>
-            <h1 class="h4 mb-0" style="letter-spacing:-0.02em;">Validation de commande</h1>
-            <p class="text-muted mb-0" style="font-size:0.88rem;">Plus qu'une étape avant de vous régaler</p>
+            <h1>Validation de commande</h1>
+            <p>Plus qu'une étape avant de vous régaler</p>
         </div>
-        <a href="@Url.Action("Index", "Cart")" class="btn btn-outline-secondary ms-auto d-none d-md-inline-flex" style="border-radius:999px;">← Panier</a>
+        <a href="@Url.Action("Index", "Cart")" class="btn btn-outline-secondary ms-auto d-none d-md-inline-flex">← Panier</a>
     </div>
 
     
@@ -155,10 +155,10 @@
             }
             function updateFrais(){
                 var frais=0; var v=$('#ZoneId').val(); if(v){ frais=parseFloat($('#ZoneId option:selected').data('prix'))||0; }
-                $('#fraisLivraisonText').text(frais.toLocaleString('fr-FR')+' FCFA'); updateTotal();
+                $('#fraisLivraisonText').text(formatFcfa(frais)+' FCFA'); updateTotal();
             }
             function updateTotal(){
-                var sous=@Model.TotalCommande; var frais=parseFloat($('#fraisLivraisonText').text().replace(/[^0-9]/g,''))||0; $('#totalAPayerText').text((sous+frais).toLocaleString('fr-FR')+' FCFA');
+                var sous=@Model.TotalCommande; var frais=parseFloat($('#fraisLivraisonText').text().replace(/[^0-9]/g,''))||0; $('#totalAPayerText').text(formatFcfa(sous+frais)+' FCFA');
             }
             $('input[name="TypeRetrait"]').on('change', toggleZones);
             $('#ZoneId').on('change', updateFrais);

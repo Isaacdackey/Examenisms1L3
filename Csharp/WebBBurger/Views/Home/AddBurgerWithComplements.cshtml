@@ -5,6 +5,8 @@
     var prix = Model?.Prix ?? 0;
     var description = Model?.Description ?? "";
     var imageUrl = Model?.ImageUrl ?? "";
+    var imageSrc = CloudinaryImageHelper.Transform(imageUrl, 1000, 1000);
+    var imageSrcSet = CloudinaryImageHelper.BuildSrcSet(imageUrl, 1.0, 500, 800, 1200);
     var typeBurger = Model?.TypeBurger;
     var calories = Model?.Calories;
     var tempsPreparation = Model?.TempsPreparation;
@@ -15,42 +17,42 @@
 <div class="container py-4">
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb" style="background:transparent; padding:0; margin:0; font-size:0.88rem;">
-            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" style="color:var(--gray-500)">Catalogue</a></li>
-            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Details" asp-route-id="@Model?.Id" style="color:var(--gray-500)">@libelle</a></li>
-            <li class="breadcrumb-item active" style="color:var(--neutral-900); font-weight:600;">Personnaliser</li>
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Catalogue</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Details" asp-route-id="@Model?.Id">@libelle</a></li>
+            <li class="breadcrumb-item active" style="color:var(--color-forest-shadow); font-weight:600;">Personnaliser</li>
         </ol>
     </nav>
     <div class="row g-4">
         <div class="col-lg-6">
-            <div class="card overflow-hidden">
+            <div class="panel">
                 @if (!string.IsNullOrEmpty(imageUrl))
                 {
-                    <div class="img-wrap" style="aspect-ratio:1.15;"><img src="@imageUrl" alt="@libelle" style="width:100%; height:100%; object-fit:cover;" /></div>
+                    <div class="img-wrap" style="aspect-ratio:1/1; border-radius:var(--radius-cards) var(--radius-cards) 0 0;"><img src="@imageSrc" srcset="@imageSrcSet" sizes="(max-width: 992px) 90vw, 560px" alt="@libelle" style="width:100%; height:100%; object-fit:cover;" /></div>
                 }
                 else
                 {
-                    <div class="d-flex align-items-center justify-content-center" style="height:340px; background: linear-gradient(135deg, var(--primary-50), var(--accent-gold-light));"><i class="fas fa-hamburger fa-4x" style="color:var(--primary)"></i></div>
+                    <div class="d-flex align-items-center justify-content-center" style="height:340px; background:var(--color-sage-mist); border-radius:var(--radius-cards) var(--radius-cards) 0 0;"><i class="fas fa-hamburger fa-4x" style="color:var(--color-deep-forest)"></i></div>
                 }
-                <div class="card-body">
-                    <span class="product-badge badge-burger" style="position:static;"><i class="fas fa-hamburger"></i> Burger</span>
-                    <h1 class="h3 mt-2 mb-1">@libelle</h1>
+                <div class="panel-body">
+                    <div class="product-eyebrow">Burger</div>
+                    <h1 class="page-title" style="font-size:1.9rem;">@libelle</h1>
                     <div class="price-tag" style="font-size:1.6rem;">@prix.ToString("N0") <small>FCFA</small></div>
                     @if (!string.IsNullOrEmpty(description)){ <p class="text-muted mt-2 mb-0">@description</p> }
                     @if (!string.IsNullOrEmpty(typeBurger) || calories.HasValue || tempsPreparation.HasValue)
                     {
-                        <div class="d-flex flex-wrap gap-2 mt-3">
-                            @if (!string.IsNullOrEmpty(typeBurger)){ <span class="badge" style="background:var(--gray-100); color:var(--gray-700); border:1px solid var(--gray-200); border-radius:999px;"><i class="fas fa-tag me-1"></i> @typeBurger</span> }
-                            @if (calories.HasValue){ <span class="badge" style="background:var(--gray-100); color:var(--gray-700); border:1px solid var(--gray-200); border-radius:999px;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" fill="currentColor" class="text-danger me-1" style="width:13px; height:13px; vertical-align:-0.125em;" aria-hidden="true"><path d="M153.6 29.9l16-21.3C173.6 3.2 180 0 186.7 0C198.4 0 208 9.6 208 21.3V43.5c0 13.1 5.4 25.7 14.9 34.7L307.6 159C356.4 205.6 384 270.2 384 337.7C384 434 306 512 209.7 512H192C86 512 0 426 0 320v-3.8c0-48.8 19.4-95.6 53.9-130.1l3.5-3.5c4.2-4.2 10-6.6 16-6.6C85.9 176 96 186.1 96 198.6V288c0 35.3 28.7 64 64 64s64-28.7 64-64v-3.9c0-18-7.2-35.3-19.9-48l-38.6-38.6c-24-24-37.5-56.7-37.5-90.7c0-27.7 9-54.8 25.6-76.9z"/></svg> @calories kcal</span> }
-                            @if (tempsPreparation.HasValue){ <span class="badge" style="background:var(--gray-100); color:var(--gray-700); border:1px solid var(--gray-200); border-radius:999px;"><i class="fas fa-clock text-primary me-1"></i> @tempsPreparation min</span> }
+                        <div class="product-meta mt-3">
+                            @if (!string.IsNullOrEmpty(typeBurger)){ <span class="meta-chip"><i class="fas fa-tag"></i> @typeBurger</span> }
+                            @if (calories.HasValue){ <span class="meta-chip"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" fill="currentColor" style="width:11px; height:11px;" aria-hidden="true"><path d="M153.6 29.9l16-21.3C173.6 3.2 180 0 186.7 0C198.4 0 208 9.6 208 21.3V43.5c0 13.1 5.4 25.7 14.9 34.7L307.6 159C356.4 205.6 384 270.2 384 337.7C384 434 306 512 209.7 512H192C86 512 0 426 0 320v-3.8c0-48.8 19.4-95.6 53.9-130.1l3.5-3.5c4.2-4.2 10-6.6 16-6.6C85.9 176 96 186.1 96 198.6V288c0 35.3 28.7 64 64 64s64-28.7 64-64v-3.9c0-18-7.2-35.3-19.9-48l-38.6-38.6c-24-24-37.5-56.7-37.5-90.7c0-27.7 9-54.8 25.6-76.9z"/></svg> @calories kcal</span> }
+                            @if (tempsPreparation.HasValue){ <span class="meta-chip"><i class="fas fa-clock"></i> @tempsPreparation min</span> }
                         </div>
                     }
                 </div>
             </div>
         </div>
         <div class="col-lg-6">
-            <div class="card">
-                <div class="card-body p-4">
-                    <h4 class="mb-1" style="letter-spacing:-0.02em;">Personnalisez votre burger</h4>
+            <div class="panel">
+                <div class="panel-body p-4">
+                    <h4 class="mb-1" style="font-weight:700;">Personnalisez votre burger</h4>
                     <p class="text-muted mb-4" style="font-size:0.9rem;">Ajoutez une boisson et des frites — prix mis à jour en temps réel</p>
                     @if (TempData["ErrorMessage"] != null){ <div class="alert alert-danger">@TempData["ErrorMessage"]</div> }
                     @if (!ViewData.ModelState.IsValid){ <div class="alert alert-danger">@Html.ValidationSummary(true, "", new { @class = "text-danger" })</div> }
@@ -107,17 +109,17 @@
                                 </div>
                                 <span asp-validation-for="Quantity" class="text-danger small"></span>
                             </div>
-                            <div class="p-3 mb-4" style="background:var(--gray-50); border:1px solid var(--gray-100); border-radius: var(--radius-md);">
-                                <h6 class="mb-2" style="font-weight:700;"><i class="fas fa-receipt me-1" style="color:var(--primary)"></i> Récapitulatif</h6>
+                            <div class="p-3 mb-4" style="background:var(--color-sage-mist); border-radius: var(--radius-md);">
+                                <h6 class="mb-2" style="font-weight:700;"><i class="fas fa-receipt me-1" style="color:var(--color-deep-forest)"></i> Récapitulatif</h6>
                                 <div class="d-flex justify-content-between" style="font-size:0.92rem;"><span>Burger × <span id="displayQty">1</span></span><span>@prix.ToString("N0") FCFA</span></div>
-                                <div id="boissonLine" class="d-flex justify-content-between" style="font-size:0.92rem; display:none;"><span>Boisson × <span id="boissonQty">1</span></span><span>+<span id="boissonPrice">0</span> FCFA</span></div>
-                                <div id="fritesLine" class="d-flex justify-content-between" style="font-size:0.92rem; display:none;"><span>Frites × <span id="fritesQty">1</span></span><span>+<span id="fritesPrice">0</span> FCFA</span></div>
+                                <div id="boissonLine" class="d-flex justify-content-between is-hidden" style="font-size:0.92rem;"><span>Boisson × <span id="boissonQty">1</span></span><span>+<span id="boissonPrice">0</span> FCFA</span></div>
+                                <div id="fritesLine" class="d-flex justify-content-between is-hidden" style="font-size:0.92rem;"><span>Frites × <span id="fritesQty">1</span></span><span>+<span id="fritesPrice">0</span> FCFA</span></div>
                                 <hr class="my-2">
                                 <div class="d-flex justify-content-between fw-bold"><span>Total</span><span class="price-tag" id="totalPrice">@prix.ToString("N0") FCFA</span></div>
                             </div>
                             <div class="d-grid gap-2">
                                 <button type="submit" class="btn btn-primary btn-lg"><i class="fas fa-shopping-bag me-2"></i>Ajouter au panier</button>
-                                <a href="@Url.Action("Index", "Home")" class="btn btn-outline-secondary" style="border-radius:999px;">← Retour catalogue</a>
+                                <a href="@Url.Action("Index", "Home")" class="btn btn-outline-secondary">← Retour catalogue</a>
                             </div>
                         </form>
                     }
@@ -138,29 +140,30 @@
         function calcBurgerRecap(){
             var q = parseInt(document.getElementById('quantityInput')?.value)||1;
             var bP=0, fP=0;
+            var fmt = window.formatFcfa || function(v){ return String(v); };
             var bSel = document.getElementById('boissonSelect');
             if(bSel && bSel.value !== ''){
                 var opt = bSel.options[bSel.selectedIndex];
                 bP = parseFloat(opt.getAttribute('data-price'))||0;
-                document.getElementById('boissonLine').style.display='flex';
-                document.getElementById('boissonPrice').textContent = bP.toLocaleString('fr-FR');
+                document.getElementById('boissonLine').classList.remove('is-hidden');
+                document.getElementById('boissonPrice').textContent = fmt(bP);
                 document.getElementById('boissonQty').textContent = q;
             } else {
-                var bl=document.getElementById('boissonLine'); if(bl) bl.style.display='none';
+                var bl=document.getElementById('boissonLine'); if(bl) bl.classList.add('is-hidden');
             }
             var fSel = document.getElementById('fritesSelect');
             if(fSel && fSel.value !== ''){
                 var opt2 = fSel.options[fSel.selectedIndex];
                 fP = parseFloat(opt2.getAttribute('data-price'))||0;
-                document.getElementById('fritesLine').style.display='flex';
-                document.getElementById('fritesPrice').textContent = fP.toLocaleString('fr-FR');
+                document.getElementById('fritesLine').classList.remove('is-hidden');
+                document.getElementById('fritesPrice').textContent = fmt(fP);
                 document.getElementById('fritesQty').textContent = q;
             } else {
-                var fl=document.getElementById('fritesLine'); if(fl) fl.style.display='none';
+                var fl=document.getElementById('fritesLine'); if(fl) fl.classList.add('is-hidden');
             }
             document.getElementById('displayQty').textContent = q;
             var total=(burgerBasePrice+bP+fP)*q;
-            document.getElementById('totalPrice').textContent = total.toLocaleString('fr-FR')+' FCFA';
+            document.getElementById('totalPrice').textContent = fmt(total)+' FCFA';
         }
         // Override site.js fallback des que possible
         window.changeQuantity = function(d){

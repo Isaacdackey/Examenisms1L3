@@ -1,15 +1,20 @@
-﻿@model IEnumerable<WebBBurger.Models.Commande>
+@model IEnumerable<WebBBurger.Models.Commande>
 @{
     ViewData["Title"] = "Historique des commandes - Brasil Burger";
 }
 <div class="container py-4">
-    <div class="d-flex align-items-center gap-3 mb-4">
-        <div style="width:44px; height:44px; background:var(--neutral-900); color:var(--white); border-radius:12px; display:grid; place-items:center;"><i class="fas fa-history"></i></div>
-        <h1 class="h4 mb-0">Historique de mes commandes</h1>
-        <a href="@Url.Action("Index", "Home")" class="btn btn-primary ms-auto" style="border-radius:999px;"><i class="fas fa-plus"></i> Commander</a>
+    <div class="page-header">
+        <div class="page-icon"><i class="fas fa-history"></i></div>
+        <div><h1>Historique de mes commandes</h1></div>
+        <a href="@Url.Action("Index", "Home")" class="btn btn-primary ms-auto"><i class="fas fa-plus"></i> Commander</a>
     </div>
     @if (!Model.Any()){
-        <div class="card text-center py-5" style="border-style:dashed;"><div class="card-body"><i class="fas fa-receipt fa-2x mb-3" style="color:var(--gray-300)"></i><h5>Aucune commande</h5><p class="text-muted">Vos futures commandes apparaîtront ici.</p><a href="@Url.Action("Index", "Home")" class="btn btn-primary">Commander</a></div></div>
+        <div class="empty-state">
+            <div class="empty-icon"><i class="fas fa-receipt"></i></div>
+            <h3>Aucune commande</h3>
+            <p>Vos futures commandes apparaîtront ici.</p>
+            <a href="@Url.Action("Index", "Home")" class="btn btn-primary">Commander</a>
+        </div>
     } else {
         <div class="row g-3">
         @foreach (var c in Model.OrderByDescending(x=>x.CreatedAt)){
@@ -44,16 +49,16 @@
 @functions{
     string GetStatusStyle(string statut){
         return statut switch{
-            "EN_ATTENTE" => "background:var(--primary-50); color:var(--primary-dark);",
-            "VALIDEE" => "background:#eff6ff; color:#1d4ed8;",
-            "EN_PREPARATION" => "background:#eff6ff; color:#1d4ed8;",
-            "PRETE" => "background:var(--accent-gold-light); color:#92400e;",
-            "EN_LIVRAISON" => "background:#eff6ff; color:#1d4ed8;",
-            "LIVREE" => "background:var(--success-light); color:#166534;",
-            "TERMINEE" => "background:var(--success-light); color:#166534;",
-            "PAYE" => "background:var(--success-light); color:#166534;",
-            "ANNULEE" => "background:var(--danger-light); color:#991b1b;",
-            _ => "background:var(--gray-100); color:var(--gray-700);"
+            "EN_ATTENTE" => "background:var(--color-sage-mist); color:var(--color-deep-forest);",
+            "VALIDEE" => "background:var(--color-warm-sand); color:var(--color-forest-shadow);",
+            "EN_PREPARATION" => "background:var(--color-warm-sand); color:var(--color-forest-shadow);",
+            "PRETE" => "background:var(--color-lime-glow); color:var(--color-forest-shadow);",
+            "EN_LIVRAISON" => "background:var(--color-warm-sand); color:var(--color-forest-shadow);",
+            "LIVREE" => "background:var(--color-deep-forest); color:var(--color-lime-glow);",
+            "TERMINEE" => "background:var(--color-deep-forest); color:var(--color-lime-glow);",
+            "PAYE" => "background:var(--color-deep-forest); color:var(--color-lime-glow);",
+            "ANNULEE" => "background:var(--color-danger-light); color:#7d1811;",
+            _ => "background:rgba(14,21,14,0.06); color:var(--color-slate-gray);"
         };
     }
     string GetTypeRetraitDisplay(string t) => t switch{

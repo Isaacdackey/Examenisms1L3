@@ -1,0 +1,20 @@
+# Build / IDE
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+
+# Secrets locaux (ne jamais committer)
+appsettings.Development.json
+
+# Node (artefacts locaux de capture)
+node_modules/
+package-lock.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

@@ -5,48 +5,44 @@
 <div class="container py-4">
     <div class="stepper mb-4"><div class="step completed">Panier</div><div class="step completed">Livraison</div><div class="step active">Paiement</div></div>
     <div class="row justify-content-center"><div class="col-lg-8">
-        <div class="card">
-            <div class="card-header d-flex align-items-center gap-2"><i class="fas fa-credit-card" style="color:var(--primary)"></i> <strong>Choisir un moyen de paiement</strong></div>
-            <div class="card-body">
-                <div class="alert alert-info mb-4">
-                    <h5><i class="fas fa-receipt"></i> Commande #@Model.NumeroCommande</h5>
+        <div class="panel">
+            <div class="panel-header d-flex align-items-center gap-2"><i class="fas fa-credit-card"></i> Choisir un moyen de paiement</div>
+            <div class="panel-body">
+                <div class="alert alert-info mb-4" style="background:var(--color-sage-mist); color:var(--color-forest-shadow);">
+                    <h5 class="mb-1" style="font-weight:700;">Commande #@Model.NumeroCommande</h5>
                     <p class="mb-0">Montant a payer : <strong>@Model.Total.ToString("N0") FCFA</strong></p>
                 </div>
                 <div class="row g-3 mb-4">
                     <div class="col-md-6">
-                        <div class="card h-100 text-center">
-                            <div class="card-body">
-                                <div class="mb-3"><i class="fas fa-mobile-alt fa-3x" style="color:var(--success)"></i></div>
-                                <h5>Wave</h5><p class="text-muted small">Paiement mobile rapide</p>
-                                <a href="@Url.Action("SimulatePayment", "Order", new { orderId = Model.CommandeId })" class="btn btn-outline-success"><i class="fas fa-hand-holding-usd"></i> Payer Par Wave</a>
-                            </div>
+                        <div class="payment-option h-100" style="flex-direction:column; text-align:center; justify-content:center; gap:0.5rem;">
+                            <div class="payment-icon wave"><i class="fas fa-mobile-alt"></i></div>
+                            <h5 style="font-weight:700;">Wave</h5>
+                            <p class="text-muted small mb-2">Paiement mobile rapide</p>
+                            <a href="@Url.Action("SimulatePayment", "Order", new { orderId = Model.CommandeId })" class="btn btn-primary btn-sm">Payer par Wave</a>
                         </div>
                     </div>
                     <div class="col-md-6">
-                        <div class="card h-100 text-center">
-                            <div class="card-body">
-                                <div class="mb-3"><i class="fas fa-mobile-alt fa-3x" style="color:var(--warning)"></i></div>
-                                <h5>Orange Money</h5><p class="text-muted small">Via Orange Money</p>
-                                <a href="@Url.Action("SimulatePayment", "Order", new { orderId = Model.CommandeId })" class="btn btn-outline-success"><i class="fas fa-hand-holding-usd"></i> Payer par Orange Money</a>
-                            </div>
+                        <div class="payment-option h-100" style="flex-direction:column; text-align:center; justify-content:center; gap:0.5rem;">
+                            <div class="payment-icon orange"><i class="fas fa-mobile-alt"></i></div>
+                            <h5 style="font-weight:700;">Orange Money</h5>
+                            <p class="text-muted small mb-2">Via Orange Money</p>
+                            <a href="@Url.Action("SimulatePayment", "Order", new { orderId = Model.CommandeId })" class="btn btn-primary btn-sm">Payer par Orange Money</a>
                         </div>
                     </div>
                     <div class="col-md-6">
-                        <div class="card h-100 text-center">
-                            <div class="card-body">
-                                <div class="mb-3"><i class="fas fa-credit-card fa-3x text-primary"></i></div>
-                                <h5>Carte Bancaire</h5><p class="text-muted small">Paiement securise</p>
-                                <a href="@Url.Action("SimulatePayment", "Order", new { orderId = Model.CommandeId })" class="btn btn-outline-success"><i class="fas fa-hand-holding-usd"></i> Payer Par Carte</a>
-                            </div>
+                        <div class="payment-option h-100" style="flex-direction:column; text-align:center; justify-content:center; gap:0.5rem;">
+                            <div class="payment-icon card"><i class="fas fa-credit-card"></i></div>
+                            <h5 style="font-weight:700;">Carte bancaire</h5>
+                            <p class="text-muted small mb-2">Paiement securise</p>
+                            <a href="@Url.Action("SimulatePayment", "Order", new { orderId = Model.CommandeId })" class="btn btn-primary btn-sm">Payer par Carte</a>
                         </div>
                     </div>
                     <div class="col-md-6">
-                        <div class="card h-100 text-center">
-                            <div class="card-body">
-                                <div class="mb-3"><i class="fas fa-money-bill-wave fa-3x text-success"></i></div>
-                                <h5>Especes</h5><p class="text-muted small">A la livraison / sur place</p>
-                                <a href="@Url.Action("SimulatePayment", "Order", new { orderId = Model.CommandeId })" class="btn btn-outline-success"><i class="fas fa-hand-holding-usd"></i> Simuler paiement especes</a>
-                            </div>
+                        <div class="payment-option h-100" style="flex-direction:column; text-align:center; justify-content:center; gap:0.5rem;">
+                            <div class="payment-icon cash"><i class="fas fa-money-bill-wave"></i></div>
+                            <h5 style="font-weight:700;">Especes</h5>
+                            <p class="text-muted small mb-2">A la livraison / sur place</p>
+                            <a href="@Url.Action("SimulatePayment", "Order", new { orderId = Model.CommandeId })" class="btn btn-primary btn-sm">Simuler paiement especes</a>
                         </div>
                     </div>
                 </div>

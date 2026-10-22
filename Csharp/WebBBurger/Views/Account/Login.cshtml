@@ -6,8 +6,8 @@
     <div class="row justify-content-center">
         <div class="col-md-6 col-lg-5">
             <div class="text-center mb-4">
-                <div style="width:56px; height:56px; background:var(--primary); color:var(--white); border-radius:16px; display:grid; place-items:center; margin:0 auto 0.75rem; font-size:1.4rem; box-shadow: var(--box-shadow-orange);"><i class="fas fa-hamburger"></i></div>
-                <h1 class="h3" style="letter-spacing:-0.02em;">Bon retour !</h1>
+                <div class="auth-icon"><i class="fas fa-hamburger"></i></div>
+                <h1 class="auth-title">Bon retour !</h1>
                 <p class="text-muted">Connectez-vous pour commander plus vite</p>
             </div>
             <div class="card auth-card">
@@ -40,7 +40,7 @@
                         </div>
                         <div class="d-grid gap-2">
                             <button type="submit" class="btn btn-primary btn-lg"><i class="fas fa-sign-in-alt"></i> Se connecter</button>
-                            <a href="@Url.Action("Register")" class="btn btn-outline-secondary" style="border-radius:999px;">Créer un compte →</a>
+                            <a href="@Url.Action("Register")" class="ghost-link justify-content-center">Créer un compte <span class="arrow">→</span></a>
                         </div>
                     </form>
                 </div>
