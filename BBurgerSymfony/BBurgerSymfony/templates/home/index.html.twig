@@ -1,31 +1,64 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}B-Burger - Accueil{% endblock %}
+{% block title %}BB.Resto — Accueil{% endblock %}
+{% block body_class %}canvas-white{% endblock %}
 
-{% block body %}
-<div class="container mt-5">
-    <div class="jumbotron text-center">
-        <h1 class="display-4">Bienvenue chez B-Burger !</h1>
-        <p class="lead">Votre restaurant de burgers préféré</p>
-        <hr class="my-4">
-        
+{% block full_bleed %}
+<section class="apple-hero">
+    <div class="apple-hero-kicker">BB.Resto</div>
+    <h1 class="apple-hero-display">L'essentiel de votre restaurant, maîtrisé.</h1>
+    <p class="apple-hero-lead">
+        Un espace de gestion épuré pour piloter votre carte, vos commandes en temps réel et vos livraisons sans distraction.
+    </p>
+
+    <div class="apple-hero-actions">
         {% if app.user %}
-            <h3>Bonjour {{ app.user.getFullName() }} !</h3>
-            <p class="lead">
-                {% if 'ROLE_GESTIONNAIRE' in app.user.roles %}
-                    Vous êtes connecté en tant que <strong>Gestionnaire</strong>
-                    <a href="{{ path('gestionnaire_dashboard') }}" class="btn btn-primary btn-lg mt-3">
-                        Accéder au tableau de bord
-                    </a>
-                {% endif %}
-            </p>
-        {% else %}
-            <p class="lead">
-                <a href="{{ path('app_login') }}" class="btn btn-primary btn-lg">
-                    Se connecter
+            {% if 'ROLE_GESTIONNAIRE' in app.user.roles %}
+                <a href="{{ path('gestionnaire_dashboard') }}" class="apple-btn-primary btn-lg">
+                    Ouvrir le tableau de bord
                 </a>
-            </p>
+            {% endif %}
+            <a href="{{ path('gestionnaire_commandes') }}" class="apple-btn-outline" style="padding: 11px 22px; font-size: 14px;">
+                Voir les commandes
+            </a>
+        {% else %}
+            <a href="{{ path('app_login') }}" class="apple-btn-primary btn-lg">
+                Se connecter
+            </a>
         {% endif %}
     </div>
-</div>
+</section>
+
+<section class="apple-band-mist">
+    <div class="apple-band-inner">
+        <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-3">
+            <h2 style="font-size: 40px; letter-spacing: -0.6px; margin: 0;">Pensé pour la fluidité.</h2>
+            {% if app.user %}
+                <a href="{{ path('gestionnaire_statistiques') }}" class="apple-text-link">
+                    Consulter les statistiques <i class="bi bi-chevron-right" style="font-size: 11px;"></i>
+                </a>
+            {% endif %}
+        </div>
+
+        <div class="apple-feature-grid">
+            <article class="apple-feature-card">
+                <span class="apple-status-label mb-3">Catalogue</span>
+                <h3>Burgers, menus et compléments.</h3>
+                <p>Organisez vos produits, mettez à jour vos prix et vos visuels en quelques secondes.</p>
+            </article>
+
+            <article class="apple-feature-card">
+                <span class="apple-status-label status-blue mb-3">Temps réel</span>
+                <h3>Suivi précis des commandes.</h3>
+                <p>Validez, préparez et expédiez chaque commande avec une lecture immédiate des statuts.</p>
+            </article>
+
+            <article class="apple-feature-card">
+                <span class="apple-status-label status-ok mb-3">Analyse</span>
+                <h3>Recettes et performance.</h3>
+                <p>Visualisez le chiffre d'affaires du jour et les tendances clés en un coup d'œil.</p>
+            </article>
+        </div>
+    </div>
+</section>
 {% endblock %}
